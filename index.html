@@ -668,7 +668,7 @@
 
 <!-- LIBRARY LEGEND -->
 <div class="legend">
-  <h3>🛠️ Libraries & Frameworks — Justification</h3>
+  <h3>🛠️ Libraries & Frameworks - Justification</h3>
   <div class="legend-grid">
     <div class="legend-item">
       <div class="lib-name">LangChain (ReAct)</div>
@@ -711,12 +711,12 @@
 
 <!-- WRITTEN EXPLANATION -->
 <div class="explanation">
-  <h3>📝 Written Explanation</h3>
+  <h3> Explanation</h3>
   <p>
-    The Academic Performance AI Agent is built on a LangChain ReAct (Reason + Act) loop, where an LLM core — either Mistral-7B-Instruct or GPT-4o — receives a natural language query from a student or faculty member and iteratively plans which internal tools to invoke. Upon receiving input, the agent parses the intent (performance review, trend analysis, or recommendation request) and dispatches parallel tool calls to four data sources: the Academic Records Database (via SQLAlchemy), the Attendance Store (via Pandas), the Historical Grades Store (via NumPy), and the Policy & Guidelines Knowledge Base (via FAISS semantic search over embedded policy documents using SentenceTransformers). A critical decision node then validates whether sufficient historical data exists — if not, the agent falls back to policy-only guidance and notifies the user; if yes, it proceeds to the analysis pipeline.
+    The Academic Performance AI Agent is built on a LangChain ReAct (Reason + Act) loop, where an LLM core either Mistral-7B-Instruct or GPT-4o receives a natural language query from a student or faculty member and iteratively plans which internal tools to invoke. Upon receiving input, the agent parses the intent (performance review, trend analysis, or recommendation request) and dispatches parallel tool calls to four data sources: the Academic Records Database (via SQLAlchemy), the Attendance Store (via Pandas), the Historical Grades Store (via NumPy), and the Policy & Guidelines Knowledge Base (via FAISS semantic search over embedded policy documents using SentenceTransformers). A critical decision node then validates whether sufficient historical data exists if not, the agent falls back to policy-only guidance and notifies the user; if yes, it proceeds to the analysis pipeline.
   </p>
   <p>
-    In the analysis stage, three parallel modules operate: a Trend Analysis module (Pandas time-series statistics to detect performance trajectories), a Gap Detection module (Scikit-learn threshold rules and clustering to flag weak subjects), and a Policy Retrieval module (FAISS nearest-neighbour search to ground recommendations in institutional guidelines). Their outputs are fused into a unified context by the Context Fusion Module, which then branches into two persona-specific summarisers — a Student Summary (personalised subject feedback, study tips, attendance warnings) and a Faculty Summary (class-wide reports, at-risk student lists, batch comparisons). Both summaries feed the Prioritised Recommendation Engine, which scores and ranks improvement actions by gap severity and policy alignment before producing the final structured response delivered as a chat reply, PDF report, dashboard update, or email alert.
+    In the analysis stage, three parallel modules operate: a Trend Analysis module (Pandas time-series statistics to detect performance trajectories), a Gap Detection module (Scikit-learn threshold rules and clustering to flag weak subjects), and a Policy Retrieval module (FAISS nearest-neighbour search to ground recommendations in institutional guidelines). Their outputs are fused into a unified context by the Context Fusion Module, which then branches into two persona-specific summarisers a Student Summary (personalised subject feedback, study tips, attendance warnings) and a Faculty Summary (class-wide reports, at-risk student lists, batch comparisons). Both summaries feed the Prioritised Recommendation Engine, which scores and ranks improvement actions by gap severity and policy alignment before producing the final structured response delivered as a chat reply, PDF report, dashboard update, or email alert.
   </p>
 </div>
 
