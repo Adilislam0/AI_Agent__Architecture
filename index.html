@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Performance AI Agent – Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00c8ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Sora', sans-serif;
+    color: var(--text);
+    padding: 40px 30px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+  .header .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.3;
+  }
+  .header h1 span { color: var(--accent); }
+  .header p {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── Layout ── */
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+
+  /* ── Generic node styles ── */
+  .node {
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .node .sub {
+    font-size: 10px;
+    font-weight: 400;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 4px;
+    opacity: 0.75;
+  }
+
+  /* ── User Input Row ── */
+  .row { display: flex; align-items: flex-start; justify-content: center; gap: 20px; }
+  .user-block {
+    background: linear-gradient(135deg, #1e3a5f, #0f2341);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 18px rgba(0,200,255,0.15);
+    width: 160px;
+  }
+  .user-block .icon { font-size: 22px; margin-bottom: 4px; }
+
+  /* ── Arrow ── */
+  .arrow-down {
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    margin: 0 auto;
+    position: relative;
+  }
+  .arrow-down::after {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 9px solid var(--accent2);
+  }
+  .arrow-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    text-align: center;
+    margin: 2px 0;
+  }
+
+  /* ── Agent Core ── */
+  .agent-core {
+    background: linear-gradient(135deg, #1a0a3d, #2d1b69);
+    border: 2px solid var(--accent2);
+    box-shadow: 0 0 30px rgba(124,58,237,0.3);
+    border-radius: 14px;
+    padding: 16px 30px;
+    width: 520px;
+    text-align: center;
+  }
+  .agent-core h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .agent-core .model-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    background: rgba(124,58,237,0.15);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .agent-steps {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .step-pill {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(124,58,237,0.2);
+    border: 1px solid rgba(124,58,237,0.4);
+    border-radius: 20px;
+    padding: 3px 10px;
+    color: #c4b5fd;
+  }
+
+  /* ── Tools Row ── */
+  .tools-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: stretch;
+  }
+  .tool-card {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+    width: 130px;
+    border-top: 3px solid;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .tool-card .icon { font-size: 20px; margin-bottom: 6px; }
+  .tool-card .lib {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .tc-blue  { border-color: var(--accent);  }
+  .tc-green { border-color: var(--accent3); }
+  .tc-amber { border-color: var(--accent4); }
+  .tc-purple{ border-color: var(--accent2); }
+
+  /* ── Decision Diamond ── */
+  .decision-wrap { position: relative; display: flex; justify-content: center; }
+  .diamond {
+    width: 190px;
+    height: 80px;
+    background: linear-gradient(135deg, #1f1200, #3d2200);
+    border: 2px solid var(--accent4);
+    transform: perspective(300px);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(245,158,11,0.3);
+  }
+  .diamond-inner {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent4);
+    text-align: center;
+    line-height: 1.3;
+    transform: none;
+  }
+  .decision-labels {
+    display: flex;
+    justify-content: space-between;
+    width: 380px;
+    margin-top: -8px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .yes-label { color: var(--accent3); }
+  .no-label  { color: var(--accent5); }
+
+  /* ── Analysis Block ── */
+  .analysis-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+  }
+  .analysis-card {
+    background: linear-gradient(135deg, #052e16, #0a3d1f);
+    border: 1.5px solid var(--accent3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    width: 155px;
+    text-align: center;
+    box-shadow: 0 0 14px rgba(16,185,129,0.12);
+  }
+  .analysis-card .icon { font-size: 18px; margin-bottom: 4px; }
+  .analysis-card h4 { font-size: 11.5px; font-weight: 700; color: var(--accent3); }
+  .analysis-card .lib {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── Fusion Block ── */
+  .fusion-block {
+    background: linear-gradient(135deg, #1a1207, #2d1f0a);
+    border: 1.5px solid var(--accent4);
+    border-radius: 12px;
+    padding: 14px 28px;
+    width: 460px;
+    text-align: center;
+    box-shadow: 0 0 18px rgba(245,158,11,0.15);
+  }
+  .fusion-block h3 { font-size: 13px; font-weight: 700; color: var(--accent4); }
+  .fusion-block p { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Persona Branch ── */
+  .branch-row {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+  }
+  .persona-card {
+    border-radius: 12px;
+    padding: 14px 20px;
+    width: 200px;
+    text-align: center;
+    border: 1.5px solid;
+  }
+  .student-card {
+    background: linear-gradient(135deg, #0c1a2e, #0f2a4a);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,200,255,0.1);
+  }
+  .faculty-card {
+    background: linear-gradient(135deg, #1a0a2e, #2a0f4a);
+    border-color: var(--accent2);
+    box-shadow: 0 0 16px rgba(124,58,237,0.1);
+  }
+  .persona-card .icon { font-size: 22px; margin-bottom: 6px; }
+  .persona-card h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+  .persona-card ul {
+    list-style: none;
+    font-size: 9.5px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    text-align: left;
+    line-height: 1.8;
+  }
+
+  /* ── Recommendation Engine ── */
+  .reco-block {
+    background: linear-gradient(135deg, #0a1a0a, #0f2b0f);
+    border: 2px solid var(--accent3);
+    border-radius: 12px;
+    padding: 14px 28px;
+    width: 460px;
+    text-align: center;
+    box-shadow: 0 0 24px rgba(16,185,129,0.2);
+  }
+  .reco-block h3 { font-size: 13px; font-weight: 700; color: var(--accent3); }
+  .reco-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .reco-pill {
+    font-size: 9.5px;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    color: #6ee7b7;
+  }
+
+  /* ── Final Output ── */
+  .output-row { display: flex; gap: 14px; justify-content: center; }
+  .output-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    width: 140px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .output-card .icon { font-size: 20px; margin-bottom: 6px; }
+
+  /* ── Connector lines ── */
+  .connector { height: 32px; }
+  .connector-short { height: 20px; }
+
+  /* ── Library Legend ── */
+  .legend {
+    margin-top: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 28px;
+  }
+  .legend h3 { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 14px; }
+  .legend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .legend-item { font-size: 11px; }
+  .legend-item .lib-name {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .legend-item .lib-desc { color: var(--muted); font-size: 10px; margin-top: 2px; }
+
+  /* ── Explanation ── */
+  .explanation {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+  }
+  .explanation h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .explanation p {
+    font-size: 12.5px;
+    color: #94a3b8;
+    line-height: 1.8;
+    margin-bottom: 12px;
+  }
+  .explanation p:last-child { margin-bottom: 0; }
+
+  /* ── Horizontal separator lines ── */
+  .h-line {
+    width: 2px;
+    height: 24px;
+    background: linear-gradient(to bottom, var(--accent2), var(--accent3));
+    margin: 0 auto;
+  }
+  .h-line-amber {
+    background: linear-gradient(to bottom, var(--accent3), var(--accent4));
+  }
+
+  .arrow-tri {
+    width: 0; height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    margin: 0 auto;
+  }
+  .arrow-tri.purple { border-top: 9px solid var(--accent2); }
+  .arrow-tri.green  { border-top: 9px solid var(--accent3); }
+  .arrow-tri.amber  { border-top: 9px solid var(--accent4); }
+  .arrow-tri.blue   { border-top: 9px solid var(--accent); }
+
+  .spacer { height: 8px; }
+
+  /* Horizontal split connector */
+  .split-line {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+    position: relative;
+    height: 40px;
+    width: 300px;
+    margin: 0 auto;
+  }
+  .split-line::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent4), transparent);
+  }
+  .split-line::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: calc(50% - 75px);
+    width: 150px;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+  }
+
+  .branch-arrows {
+    display: flex;
+    justify-content: space-between;
+    width: 300px;
+    margin: 0 auto;
+  }
+  .branch-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .branch-arrow .line {
+    width: 2px;
+    height: 18px;
+  }
+  .branch-arrow .line.blue   { background: var(--accent); }
+  .branch-arrow .line.purple { background: var(--accent2); }
+
+  .no-data-note {
+    position: absolute;
+    right: -170px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(239,68,68,0.1);
+    border: 1px solid var(--accent5);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent5);
+    width: 150px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">Question 1 · AI Agent Design</div>
+  <h1>Academic Performance <span>AI Agent</span> Architecture</h1>
+  <p>Cyfuture India Pvt. Ltd. · GenAI & Agentic AI Assignment · 2026</p>
+</div>
+
+<div class="diagram">
+
+  <!-- 1. USER INPUT -->
+  <div class="row">
+    <div class="node user-block">
+      <div class="icon">🎓</div>
+      Student
+      <div class="sub">Query / Request</div>
+    </div>
+    <div class="node user-block" style="border-color:#7c3aed; box-shadow:0 0 18px rgba(124,58,237,0.2);">
+      <div class="icon">👨‍🏫</div>
+      Faculty
+      <div class="sub">Query / Request</div>
+    </div>
+  </div>
+
+  <div style="height:16px; width:2px; background:linear-gradient(to bottom,#00c8ff,#7c3aed); margin:0 auto;"></div>
+  <div class="arrow-tri purple"></div>
+  <div class="arrow-label" style="margin:4px 0 4px 0;">Natural language input via UI / API</div>
+
+  <!-- 2. AGENT CORE -->
+  <div class="agent-core">
+    <h3>🧠 AI Agent Reasoning Core</h3>
+    <div class="model-tag">LLM: Mistral-7B / GPT-4o · Framework: LangChain ReAct Agent</div>
+    <div class="agent-steps">
+      <span class="step-pill">① Parse Intent</span>
+      <span class="step-pill">② Plan Actions</span>
+      <span class="step-pill">③ Select Tools</span>
+      <span class="step-pill">④ Observe Results</span>
+      <span class="step-pill">⑤ Reflect & Iterate</span>
+    </div>
+  </div>
+
+  <div style="height:16px; width:2px; background:linear-gradient(to bottom,#7c3aed,#00c8ff); margin:0 auto;"></div>
+  <div class="arrow-tri blue"></div>
+  <div class="arrow-label">Dispatches parallel tool calls</div>
+
+  <!-- 3. DATA TOOLS -->
+  <div class="tools-row">
+    <div class="tool-card tc-blue">
+      <div class="icon">🗄️</div>
+      Academic<br>Records DB
+      <div class="lib">SQLAlchemy<br>PostgreSQL</div>
+    </div>
+    <div class="tool-card tc-green">
+      <div class="icon">📅</div>
+      Attendance<br>Data
+      <div class="lib">Pandas<br>CSV / SQL</div>
+    </div>
+    <div class="tool-card tc-amber">
+      <div class="icon">📚</div>
+      Policy &<br>Guidelines KB
+      <div class="lib">FAISS<br>LlamaIndex</div>
+    </div>
+    <div class="tool-card tc-purple">
+      <div class="icon">📊</div>
+      Historical<br>Grades Store
+      <div class="lib">NumPy<br>Pandas</div>
+    </div>
+  </div>
+
+  <div style="height:16px; width:2px; background:linear-gradient(to bottom,#00c8ff,#f59e0b); margin:0 auto;"></div>
+  <div class="arrow-tri amber"></div>
+  <div class="arrow-label">Retrieved raw data passed back to agent</div>
+
+  <!-- 4. DECISION DIAMOND -->
+  <div style="position:relative; display:flex; flex-direction:column; align-items:center;">
+    <div style="position:relative;">
+      <div class="diamond">
+        <div class="diamond-inner">Sufficient<br>Historical<br>Data?</div>
+      </div>
+      <div class="no-data-note">⚠️ Insufficient Data<br>→ Notify user<br>→ Request more records<br>→ Fallback to policy guidance</div>
+    </div>
+    <div class="decision-labels">
+      <span class="no-label">✗ NO → Fallback</span>
+      <span class="yes-label">✓ YES → Proceed</span>
+    </div>
+  </div>
+
+  <div style="height:16px; width:2px; background:linear-gradient(to bottom,#f59e0b,#10b981); margin:0 auto;"></div>
+  <div class="arrow-tri green"></div>
+  <div class="arrow-label">Validated data stream</div>
+
+  <!-- 5. ANALYSIS ENGINE -->
+  <div class="analysis-row">
+    <div class="analysis-card">
+      <div class="icon">📈</div>
+      <h4>Trend Analysis</h4>
+      <div class="lib">Pandas / NumPy<br>Time-series stats</div>
+    </div>
+    <div class="analysis-card">
+      <div class="icon">🔍</div>
+      <h4>Gap Detection</h4>
+      <div class="lib">Scikit-learn<br>Threshold rules</div>
+    </div>
+    <div class="analysis-card">
+      <div class="icon">🗂️</div>
+      <h4>Policy Retrieval</h4>
+      <div class="lib">FAISS + SentenceTransformers<br>Semantic search</div>
+    </div>
+  </div>
+
+  <div style="height:16px; width:2px; background:linear-gradient(to bottom,#10b981,#f59e0b); margin:0 auto;"></div>
+  <div class="arrow-tri amber"></div>
+  <div class="arrow-label">Analysis outputs merged</div>
+
+  <!-- 6. CONTEXT FUSION -->
+  <div class="fusion-block">
+    <h3>🔗 Context Fusion Module</h3>
+    <p>Combines structured analysis results + policy guidance + attendance patterns → unified context vector</p>
+  </div>
+
+  <div style="height:12px; width:2px; background:#f59e0b; margin:0 auto;"></div>
+  <!-- Branch split -->
+  <div style="width:280px; height:2px; background:linear-gradient(to right,var(--accent),var(--accent2)); margin:0 auto;"></div>
+  <div style="display:flex; justify-content:space-between; width:280px; margin:0 auto;">
+    <div style="width:2px; height:18px; background:var(--accent); margin-left:24px;"></div>
+    <div style="width:2px; height:18px; background:var(--accent2); margin-right:24px;"></div>
+  </div>
+  <div class="arrow-label">Persona-aware branching</div>
+
+  <!-- 7. PERSONA BRANCHES -->
+  <div class="branch-row">
+    <div class="persona-card student-card">
+      <div class="icon">🎓</div>
+      <h4 style="color:var(--accent);">Student Summary</h4>
+      <ul>
+        <li>📌 Subject-wise performance</li>
+        <li>📌 Attendance gaps</li>
+        <li>📌 Weak topic alerts</li>
+        <li>📌 Study recommendations</li>
+        <li>📌 Improvement timeline</li>
+      </ul>
+    </div>
+    <div class="persona-card faculty-card">
+      <div class="icon">👨‍🏫</div>
+      <h4 style="color:var(--accent2);">Faculty Summary</h4>
+      <ul>
+        <li>📊 Class-wide trend report</li>
+        <li>📊 At-risk student list</li>
+        <li>📊 Topic coverage gaps</li>
+        <li>📊 Batch comparison</li>
+        <li>📊 Intervention alerts</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="height:16px; width:2px; background:linear-gradient(to bottom,#7c3aed,#10b981); margin:0 auto;"></div>
+  <div class="arrow-tri green"></div>
+  <div class="arrow-label">Summaries fed into recommendation engine</div>
+
+  <!-- 8. RECOMMENDATION ENGINE -->
+  <div class="reco-block">
+    <h3>💡 Prioritised Recommendation Engine</h3>
+    <div class="reco-pills">
+      <span class="reco-pill">Priority Scoring by Gap Severity</span>
+      <span class="reco-pill">Policy-Grounded Suggestions</span>
+      <span class="reco-pill">Actionable Next Steps</span>
+      <span class="reco-pill">Ranked Output List</span>
+    </div>
+  </div>
+
+  <div style="height:16px; width:2px; background:linear-gradient(to bottom,#10b981,#00c8ff); margin:0 auto;"></div>
+  <div class="arrow-tri blue"></div>
+  <div class="arrow-label">Final structured response generated</div>
+
+  <!-- 9. OUTPUT -->
+  <div class="output-row">
+    <div class="output-card">
+      <div class="icon">💬</div>
+      Chat<br>Response
+    </div>
+    <div class="output-card">
+      <div class="icon">📄</div>
+      PDF<br>Report
+    </div>
+    <div class="output-card">
+      <div class="icon">📊</div>
+      Dashboard<br>Update
+    </div>
+    <div class="output-card">
+      <div class="icon">📧</div>
+      Email<br>Alert
+    </div>
+  </div>
+
+</div><!-- end diagram -->
+
+<!-- LIBRARY LEGEND -->
+<div class="legend">
+  <h3>🛠️ Libraries & Frameworks — Justification</h3>
+  <div class="legend-grid">
+    <div class="legend-item">
+      <div class="lib-name">LangChain (ReAct)</div>
+      <div class="lib-desc">Agent orchestration; enables reason-act loops with tool calling and memory</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">Mistral-7B / GPT-4o</div>
+      <div class="lib-desc">LLM core; instruction-following for structured academic recommendations</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">FAISS + SentenceTransformers</div>
+      <div class="lib-desc">Semantic search over policy documents; all-MiniLM-L6-v2 embeddings</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">Pandas + NumPy</div>
+      <div class="lib-desc">Tabular data manipulation, trend computation, attendance aggregation</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">SQLAlchemy + PostgreSQL</div>
+      <div class="lib-desc">Structured academic record retrieval with ORM abstraction</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">Scikit-learn</div>
+      <div class="lib-desc">Gap detection, anomaly flags, performance clustering by student group</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">LlamaIndex</div>
+      <div class="lib-desc">Document indexing pipeline for policy manuals and academic guidelines</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">FastAPI</div>
+      <div class="lib-desc">Serving agent as REST API; low-latency async endpoints for UI/dashboards</div>
+    </div>
+    <div class="legend-item">
+      <div class="lib-name">Streamlit / Gradio</div>
+      <div class="lib-desc">Interactive front-end for student & faculty query interface</div>
+    </div>
+  </div>
+</div>
+
+<!-- WRITTEN EXPLANATION -->
+<div class="explanation">
+  <h3>📝 Written Explanation</h3>
+  <p>
+    The Academic Performance AI Agent is built on a LangChain ReAct (Reason + Act) loop, where an LLM core — either Mistral-7B-Instruct or GPT-4o — receives a natural language query from a student or faculty member and iteratively plans which internal tools to invoke. Upon receiving input, the agent parses the intent (performance review, trend analysis, or recommendation request) and dispatches parallel tool calls to four data sources: the Academic Records Database (via SQLAlchemy), the Attendance Store (via Pandas), the Historical Grades Store (via NumPy), and the Policy & Guidelines Knowledge Base (via FAISS semantic search over embedded policy documents using SentenceTransformers). A critical decision node then validates whether sufficient historical data exists — if not, the agent falls back to policy-only guidance and notifies the user; if yes, it proceeds to the analysis pipeline.
+  </p>
+  <p>
+    In the analysis stage, three parallel modules operate: a Trend Analysis module (Pandas time-series statistics to detect performance trajectories), a Gap Detection module (Scikit-learn threshold rules and clustering to flag weak subjects), and a Policy Retrieval module (FAISS nearest-neighbour search to ground recommendations in institutional guidelines). Their outputs are fused into a unified context by the Context Fusion Module, which then branches into two persona-specific summarisers — a Student Summary (personalised subject feedback, study tips, attendance warnings) and a Faculty Summary (class-wide reports, at-risk student lists, batch comparisons). Both summaries feed the Prioritised Recommendation Engine, which scores and ranks improvement actions by gap severity and policy alignment before producing the final structured response delivered as a chat reply, PDF report, dashboard update, or email alert.
+  </p>
+</div>
+
+</body>
+</html>
